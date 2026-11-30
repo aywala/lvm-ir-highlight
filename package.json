@@ -1,0 +1,60 @@
+{
+  "name": "lvm-ir-highlight",
+  "displayName": "LLVM IR Highlight",
+  "description": "Syntax highlighting for LLVM IR (.ll)",
+  "version": "0.1.0",
+  "publisher": "aywala",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "llvm",
+    "llvm ir",
+    "ll",
+    "intermediate representation"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "llvm",
+        "aliases": [
+          "LLVM IR",
+          "llvm",
+          "LLVM"
+        ],
+        "extensions": [
+          ".ll"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "llvm",
+        "scopeName": "source.llvm",
+        "path": "./syntaxes/llvm.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "editor.tokenColorCustomizations": {
+        "textMateRules": [
+          {
+            "scope": "entity.name.function.llvm",
+            "settings": {
+              "foreground": "#DCDCAA"
+            }
+          },
+          {
+            "scope": "variable.parameter.llvm",
+            "settings": {
+              "foreground": "#9CDCFE"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "LLVM IR",
+  "scopeName": "source.llvm",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#identifiers" },
+    { "include": "#attributes-block" },
+    { "include": "#metadata" },
+    { "include": "#labels" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#instructions" },
+    { "include": "#predicates" },
+    { "include": "#linkage-and-attrs" },
+    { "include": "#numbers" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.semicolon.llvm",
+          "match": ";.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.llvm",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.llvm",
+              "match": "\\\\([0-9a-fA-F]{2}|.)"
+            }
+          ]
+        }
+      ]
+    },
+    "attributes-block": {
+      "patterns": [
+        {
+          "name": "meta.attributes.llvm",
+          "begin": "(attributes)\\s+(#\\d+)\\s*(=)\\s*(\\{)",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.llvm" },
+            "2": { "name": "variable.other.attribute.llvm" },
+            "3": { "name": "keyword.operator.assignment.llvm" },
+            "4": { "name": "punctuation.section.attributes.begin.llvm" }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": { "name": "punctuation.section.attributes.end.llvm" }
+          },
+          "patterns": [
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            { "include": "#linkage-and-attrs" },
+            {
+              "name": "entity.other.attribute-name.llvm",
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b"
+            }
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "patterns": [
+        {
+          "name": "variable.other.metadata.llvm",
+          "match": "![a-zA-Z$._][-a-zA-Z$._0-9]*|!\\d+"
+        },
+        {
+          "name": "meta.metadata.node.llvm",
+          "begin": "(!DI[A-Za-z]+)\\s*(\\()",
+          "beginCaptures": {
+            "1": { "name": "support.type.metadata.llvm" },
+            "2": { "name": "punctuation.section.parens.begin.llvm" }
+          },
+          "end": "(\\))",
+          "endCaptures": {
+            "1": { "name": "punctuation.section.parens.end.llvm" }
+          },
+          "patterns": [
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            { "include": "#metadata" },
+            { "include": "#identifiers" },
+            {
+              "name": "variable.parameter.metadata.llvm",
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*:)"
+            }
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "name": "entity.name.label.llvm",
+          "match": "^\\s*([-a-zA-Z$._0-9]+)\\s*(:)"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.llvm",
+          "match": "\\b(define|declare|global|constant|module|source_filename|target|datalayout|triple|type|attributes|alias|ifunc|comdat)\\b"
+        },
+        {
+          "name": "keyword.other.llvm",
+          "match": "\\b(to|unwind|within|from|into|ret|br|switch|indirectbr|invoke|callbr|resume|catchswitch|catchret|cleanupret|unreachable|cleanup|catch|filter)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.llvm",
+          "match": "\\b(void|half|bfloat|float|double|fp128|x86_fp80|ppc_fp128|label|metadata|x86_mmx|x86_amx|token|ptr|opaque)\\b"
+        },
+        {
+          "name": "storage.type.integer.llvm",
+          "match": "\\bi[1-9][0-9]*\\b"
+        },
+        {
+          "name": "storage.type.vector.llvm",
+          "match": "<\\s*\\d+\\s+x\\s+"
+        }
+      ]
+    },
+    "instructions": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arithmetic.llvm",
+          "match": "\\b(add|fadd|sub|fsub|mul|fmul|udiv|sdiv|fdiv|urem|srem|frem|shl|lshr|ashr|and|or|xor)\\b"
+        },
+        {
+          "name": "keyword.operator.memory.llvm",
+          "match": "\\b(alloca|load|store|fence|cmpxchg|atomicrmw|getelementptr)\\b"
+        },
+        {
+          "name": "keyword.operator.conversion.llvm",
+          "match": "\\b(trunc|zext|sext|fptrunc|fpext|fptoui|fptosi|uitofp|sitofp|ptrtoint|inttoptr|bitcast|addrspacecast)\\b"
+        },
+        {
+          "name": "keyword.operator.aggregate.llvm",
+          "match": "\\b(extractvalue|insertvalue|extractelement|insertelement|shufflevector)\\b"
+        },
+        {
+          "name": "keyword.operator.other.llvm",
+          "match": "\\b(icmp|fcmp|phi|select|call|va_arg|landingpad|catchpad|cleanuppad|freeze)\\b"
+        }
+      ]
+    },
+    "predicates": {
+      "patterns": [
+        {
+          "name": "constant.language.predicate.icmp.llvm",
+          "match": "\\b(eq|ne|ugt|uge|ult|ule|sgt|sge|slt|sle)\\b"
+        },
+        {
+          "name": "constant.language.predicate.fcmp.llvm",
+          "match": "\\b(oeq|ogt|oge|olt|ole|one|ord|ueq|ugt|uge|ult|ule|une|uno|true|false)\\b"
+        }
+      ]
+    },
+    "linkage-and-attrs": {
+      "patterns": [
+        {
+          "name": "storage.modifier.linkage.llvm",
+          "match": "\\b(private|internal|available_externally|linkonce|weak|common|appending|extern_weak|linkonce_odr|weak_odr|external|dllimport|dllexport)\\b"
+        },
+        {
+          "name": "storage.modifier.visibility.llvm",
+          "match": "\\b(default|hidden|protected)\\b"
+        },
+        {
+          "name": "storage.modifier.llvm",
+          "match": "\\b(unnamed_addr|local_unnamed_addr|thread_local|addrspace|section|comdat|align|inplace|distinct|noinline|alwaysinline|inlinehint|optnone|optsize|minsize|cold|hot|naked|nobuiltin|noduplicate|noimplicitfloat|noredzone|noreturn|nounwind|readnone|readonly|writeonly|argmemonly|inaccessiblememonly|inaccessiblemem_or_argmemonly|convergent|safestack|sanitize_address|sanitize_memory|sanitize_thread|sanitize_hwaddress|speculatable|ssp|sspreq|sspstrong|uwtable|willreturn|nosync|mustprogress|nofree|null_pointer_is_valid|nocallback|nosanitize_coverage|nosanitize_bounds|allockind|allocsize|preallocated|byval|byref|inalloca|sret|elementtype|alignstack|allocalign|returned|nonnull|dereferenceable|dereferenceable_or_null|swiftself|swifterror|swifttailcc|immarg|noundef|nofpclass|memory|vscale_range|uwtable|personality|prefix|prologue|gc|dbg)\\b"
+        },
+        {
+          "name": "storage.modifier.calling-conv.llvm",
+          "match": "\\b(ccc|fastcc|coldcc|cc|webkit_jscc|anyregcc|preserve_mostcc|preserve_allcc|cxx_fast_tlscc|tailcc|swiftcc|swifttailcc|cfguard_checkcc|ghccc)\\b"
+        },
+        {
+          "name": "keyword.other.atomic.llvm",
+          "match": "\\b(unordered|monotonic|acquire|release|acq_rel|seq_cst|syncscope|volatile|atomic|weak|singlethread)\\b"
+        },
+        {
+          "name": "variable.other.attribute.llvm",
+          "match": "#\\d+"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.llvm",
+          "match": "\\b\\d+\\.\\d+(e[+-]?\\d+)?\\b|\\b0x[0-9a-fA-F]+\\b|\\b0x[KLMHR][0-9a-fA-F]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.llvm",
+          "match": "\\b\\d+\\b"
+        },
+        {
+          "name": "constant.language.null.llvm",
+          "match": "\\b(null|none|zeroinitializer|undef|poison|true|false)\\b"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "entity.name.function.llvm",
+          "match": "@([-a-zA-Z$._][-a-zA-Z$._0-9]*|\"[^\"]*\"|\\d+)"
+        },
+        {
+          "name": "variable.parameter.llvm",
+          "match": "%([-a-zA-Z$._][-a-zA-Z$._0-9]*|\"[^\"]*\"|\\d+)"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "keyword.operator.assignment.llvm",
+          "match": "="
+        },
+        {
+          "name": "punctuation.separator.llvm",
+          "match": "[,]"
+        },
+        {
+          "name": "punctuation.definition.block.llvm",
+          "match": "[{}\\[\\]()]"
+        }
+      ]
+    }
+  }
+}
